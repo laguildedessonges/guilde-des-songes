@@ -47,6 +47,14 @@ réseaux) vient de l'ancien site.
   et le formulaire du site pour qui n'est pas encore sur le serveur. Les autres
   tables n'en ouvrent qu'un — le formulaire à défaut de lien Discord, et
   seulement si des places sont annoncées.
+  **Relecture automatique** (`src/data/correction.js`) : chaque ligne de la
+  feuille est corrigée à l'affichage, jamais réécrite dans la feuille — fautes
+  connues, espaces et ponctuation, « A définir » → « À définir », lieux abrégés
+  (« Baudelaire » → « Espace Baudelaire »), jeux abrégés (« PF2E », « L5A »),
+  écriture inclusive au point médian (« débutant·es », « Chacun·e »), rubriques
+  en gras sur leur ligne (« **Type** : … »), titres de jeux en italique, lieux
+  en gras. Une faute qui revient s'ajoute à `FAUTES_CONNUES`, un jeu à
+  `JEUX_CONNUS`. L'italique saisi dans la cellule passe aussi (`*…*`).
   `/agenda?jour=2026-09-19` ouvre directement ce jour-là : c'est ainsi que la
   gazette renvoie à une date.
 - **Intéressés Discord** : la feuille ne peut pas interroger Discord (bloqué depuis
@@ -145,11 +153,10 @@ avec des URL propres, les liens et les fichiers doivent connaître leur dossier.
 
 - Tout le contenu est en français ; pas d'i18n.
 - Vérifier la lisibilité à chaque modif : rien ne déborde ni ne se fait rogner, y compris en mobile (~375px).
-- **Les vignettes d'une même liste s'affichent de la même manière, mais leur
-  hauteur suit leur contenu** : même largeur de colonne, images au même format
-  (`aspect-ratio` + `object-fit`), et chaque vignette centrée dans sa rangée
-  (`align-items: center` sur la grille). Jamais de hauteur égalisée
-  (`grid-auto-rows: 1fr`, `height: 100%`, action poussée en bas par
-  `margin-top: auto`) : une vignette courte étirée à la taille de sa voisine
-  paraît vide.
+- **Les vignettes d'une même liste sont identiques** : même largeur de colonne,
+  même hauteur dans une rangée (`align-items: stretch` sur la grille), images au
+  même format (`aspect-ratio` + `object-fit`). Le contenu part du haut pour que
+  pictos, titres et tarifs s'alignent d'une vignette à l'autre ; pour éviter
+  qu'une vignette courte paraisse vide, on équilibre la longueur des textes
+  (ex. les deux formules de cotisation).
 - Commit/push uniquement quand l'utilisateur le demande ; travailler sur une branche dédiée puis merger sur main.

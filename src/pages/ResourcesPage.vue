@@ -58,8 +58,10 @@ import { typo } from '../typographie.js'
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(18.75rem, 100%), 1fr));
-  /* Chaque vignette prend la hauteur de son contenu, centrée dans sa rangée. */
-  align-items: center;
+  /* Vignettes identiques : toutes à la hauteur de la plus haute de leur rangée,
+     le contenu centré verticalement pour que l'air se répartisse au-dessus et
+     au-dessous plutôt que de s'amasser en bas. */
+  align-items: stretch;
   gap: 1.5rem;
 }
 

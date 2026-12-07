@@ -94,17 +94,19 @@ export function formatDate(iso) {
 // --- Mise en forme venue de la feuille ------------------------------------
 //
 // La description d'une partie se saisit dans la feuille avec sa mise en page :
-// des passages en gras, des retours à la ligne. Le script les transmet en
-// marquant le gras par `**…**` et en laissant les retours à la ligne tels
-// quels ; c'est ici qu'on les relit.
+// des passages en gras ou en italique, des retours à la ligne. Le script les
+// transmet en marquant le gras par `**…**` et l'italique par `*…*`, et la
+// relecture automatique (correction.js) en ajoute — rubriques en gras, titres
+// de jeux en italique. C'est ici qu'on les relit.
 
-const GRAS = /\*\*([\s\S]+?)\*\*/g
+const MARQUES = /\*\*([\s\S]+?)\*\*|\*([^*\n]+?)\*/g
 
 /**
- * Description découpée en morceaux, gras ou non, à rendre les uns après les
- * autres. On ne construit pas de HTML : chaque morceau reste du texte, que le
- * gabarit pose dans un `<strong>` ou tel quel — une description venue de la
- * feuille ne doit jamais pouvoir écrire de balise dans la page.
+ * Description découpée en morceaux, gras, italiques ou non, à rendre les uns
+ * après les autres. On ne construit pas de HTML : chaque morceau reste du
+ * texte, que le gabarit pose dans un `<strong>`, un `<em>` ou tel quel — une
+ * description venue de la feuille ne doit jamais pouvoir écrire de balise dans
+ * la page.
  *
  * Les retours à la ligne, eux, restent dans le texte : c'est le CSS
  * (`white-space: pre-line`) qui les rend, sans quoi il faudrait semer des
@@ -117,11 +119,15 @@ export function morceauxDuTexte(valeur) {
   const morceaux = []
   let curseur = 0
 
-  for (const trouve of texte.matchAll(GRAS)) {
+  for (const trouve of texte.matchAll(MARQUES)) {
     if (trouve.index > curseur) {
       morceaux.push({ texte: typo(texte.slice(curseur, trouve.index)), gras: false })
     }
-    morceaux.push({ texte: typo(trouve[1]), gras: true })
+    if (trouve[1] !== undefined) {
+      morceaux.push({ texte: typo(trouve[1]), gras: true })
+    } else {
+      morceaux.push({ texte: typo(trouve[2]), gras: false, italique: true })
+    }
     curseur = trouve.index + trouve[0].length
   }
 
@@ -133,15 +139,15 @@ export function morceauxDuTexte(valeur) {
 }
 
 /**
- * La même description réduite à une ligne : marques de gras retirées et retours
- * à la ligne rendus à l'espace. C'est ce qu'il faut là où le texte n'est qu'une
- * amorce bornée à deux lignes — une coupure y mangerait la moitié de la place,
- * et le gras n'y distinguerait rien.
+ * La même description réduite à une ligne : marques de mise en forme retirées
+ * et retours à la ligne rendus à l'espace. C'est ce qu'il faut là où le texte
+ * n'est qu'une amorce bornée à deux lignes — une coupure y mangerait la moitié
+ * de la place, et le gras n'y distinguerait rien.
  */
 export function texteAPlat(valeur) {
   return typo(
     String(valeur || '')
-      .replace(GRAS, '$1')
+      .replace(MARQUES, (tout, gras, italique) => (gras !== undefined ? gras : italique))
       // Tout sauf l'insécable, qu'on vient peut-être de poser : la remettre en
       // espace ordinaire rendrait « 19h30 ! » coupable de laisser son point
       // d'exclamation passer seul à la ligne.

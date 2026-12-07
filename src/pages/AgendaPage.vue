@@ -428,15 +428,19 @@ function formatShortDate(iso) {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(16.25rem, 100%), 1fr));
-  /* Chaque vignette prend la hauteur de son contenu, centrée dans sa rangée. */
-  align-items: center;
+  /* Vignettes identiques : toutes à la hauteur de la plus haute de leur rangée.
+     Le contenu part du haut, pour que pictos, titres et tarifs s'alignent d'une
+     vignette à l'autre ; les textes sont tenus de longueur voisine. */
+  align-items: stretch;
   gap: 1.25rem;
 }
 
 /* Vignette minimaliste : type, date, titre — le reste au clic. */
 .card {
   width: 100%;
+  height: 100%;
   display: grid;
+  align-content: start;
   gap: 0.3rem;
   padding: 1.1rem 1.25rem;
   border: none;

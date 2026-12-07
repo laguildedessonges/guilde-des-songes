@@ -9,14 +9,16 @@ const memberships = [
     name: 'Mineur·es',
     price: 'Gratuit',
     detail:
-      "L'adhésion est offerte aux moins de 18 ans. Autorisation parentale requise. " +
-      'Les parents peuvent être accompagnateurs.',
+      "Offerte aux moins de 18 ans, avec l'autorisation d'un parent, " +
+      'qui peut aussi les accompagner.',
   },
   {
     icon: 'coin',
     name: 'Adultes',
     price: '10 € par an',
-    detail: 'Accès à tous les événements et aux locaux de la Guilde.',
+    detail:
+      'Accès à tous les événements et aux locaux de la Guilde. ' +
+      'Trois séances de découverte offertes avant de vous engager.',
   },
 ]
 </script>
@@ -75,13 +77,16 @@ const memberships = [
 .join__channels {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr));
-  /* Chaque vignette prend la hauteur de son contenu, centrée dans sa rangée. */
-  align-items: center;
+  /* Vignettes identiques : toutes à la hauteur de la plus haute de leur rangée.
+     Le contenu part du haut, pour que pictos, titres et tarifs s'alignent d'une
+     vignette à l'autre ; les textes sont tenus de longueur voisine. */
+  align-items: stretch;
   gap: 1.5rem;
 }
 
 .join__channel {
   display: grid;
+  align-content: start;
   justify-items: center;
   text-align: center;
   gap: 0.25rem;

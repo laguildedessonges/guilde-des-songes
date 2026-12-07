@@ -1443,9 +1443,9 @@ function lignes(nomOnglet) {
   const formules =
     colLien === -1 ? null : feuille.getRange(2, colLien + 1, hauteur, 1).getFormulas()
 
-  // Colonne Description : ce qui est mis en gras dans la cellule fait partie de
-  // la mise en page voulue, et `getValues()` n'en rend que le texte nu. On relit
-  // donc la cellule enrichie. Les retours à la ligne, eux, sont déjà dans la
+  // Colonne Description : ce qui est mis en gras ou en italique dans la cellule
+  // fait partie de la mise en page voulue, et `getValues()` n'en rend que le
+  // texte nu. On relit donc la cellule enrichie. Les retours à la ligne, eux, sont déjà dans la
   // valeur — il n'y a qu'à ne pas les effacer.
   const colDescription = entetes.indexOf(ENTETE_DESCRIPTION)
   const descriptions =
@@ -1490,13 +1490,13 @@ function urlDeLaCellule(riche, formule) {
 }
 
 /**
- * Description d'une partie, avec le gras de la cellule.
+ * Description d'une partie, avec le gras et l'italique de la cellule.
  *
- * Il part marqué par `**…**` — la convention du site, qui la relit pour poser
- * ses `<strong>`. Un texte, et non du HTML : rien de ce qui est saisi dans la
+ * Le gras part marqué par `**…**`, l'italique par `*…*` — la convention du
+ * site, qui la relit pour poser ses `<strong>` et ses `<em>`. Un texte, et non du HTML : rien de ce qui est saisi dans la
  * feuille ne doit pouvoir écrire de balise dans la page.
  *
- * Renvoie `null` quand la cellule ne porte aucun gras, pour laisser la valeur
+ * Renvoie `null` quand la cellule ne porte ni gras ni italique, pour laisser la valeur
  * ordinaire faire son travail.
  */
 function descriptionMiseEnForme(riche) {
@@ -1513,13 +1513,26 @@ function descriptionMiseEnForme(riche) {
     if (!contenu) continue
 
     const style = morceaux[i].getTextStyle()
-    if (style && style.isBold() && contenu.trim()) {
+    const gras = style && style.isBold()
+    const italique = style && style.isItalic()
+    if ((gras || italique) && contenu.trim()) {
       // Les espaces de bordure restent hors des marques : « **gras ** » se
-      // refermerait du mauvais côté à la relecture.
+      // refermerait du mauvais côté à la relecture. Gras l'emporte sur
+      // l'italique quand les deux sont posés : le site ne combine pas les deux.
+      const signe = gras ? '**' : '*'
       const avant = contenu.match(/^\s*/)[0]
       const apres = contenu.match(/\s*$/)[0]
+      // L'italique s'arrête au bout de la ligne : le site ne le lit pas au-delà.
+      const corps = contenu.slice(avant.length, contenu.length - apres.length)
       sortie +=
-        avant + '**' + contenu.slice(avant.length, contenu.length - apres.length) + '**' + apres
+        avant +
+        (gras
+          ? signe + corps + signe
+          : corps
+              .split('\n')
+              .map((l) => (l.trim() ? signe + l + signe : l))
+              .join('\n')) +
+        apres
       marque = true
     } else {
       sortie += contenu
