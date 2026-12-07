@@ -45,8 +45,8 @@ defineProps({
   </p>
 
   <!-- La description garde la mise en page saisie dans la feuille : le gras
-       posé sur les mots qui comptent, les retours à la ligne là où ils ont été
-       voulus. -->
+       posé sur les mots qui comptent, l'italique des titres de jeux, les
+       retours à la ligne là où ils ont été voulus. -->
   <p
     v-if="event.text"
     class="detail__text"
@@ -54,6 +54,7 @@ defineProps({
   >
     <template v-for="(morceau, i) in morceauxDuTexte(event.text)" :key="i"
       ><strong v-if="morceau.gras">{{ morceau.texte }}</strong
+      ><em v-else-if="morceau.italique">{{ morceau.texte }}</em
       ><template v-else>{{ morceau.texte }}</template></template
     >
   </p>
@@ -125,8 +126,10 @@ defineProps({
 
 .details--compacts {
   grid-template-columns: repeat(auto-fit, minmax(min(18.75rem, 100%), 1fr));
-  /* Chaque vignette prend la hauteur de son contenu, centrée dans sa rangée. */
-  align-items: center;
+  /* Vignettes identiques : toutes à la hauteur de la plus haute de leur rangée.
+     Le contenu part du haut, pour que pictos, titres et tarifs s'alignent d'une
+     vignette à l'autre ; les textes sont tenus de longueur voisine. */
+  align-items: stretch;
 }
 
 .details__intro {
@@ -151,6 +154,8 @@ defineProps({
 
 /* Resserré : le texte est borné, et la vignette s'ouvre en fenêtre au clic. */
 .details--compacts .detail {
+  display: flex;
+  flex-direction: column;
   padding: 1.1rem 1.25rem;
 }
 

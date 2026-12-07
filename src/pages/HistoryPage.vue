@@ -83,16 +83,18 @@ const lettreEnHtml = enProse(lettre)
 .affiches__liste {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  /* Chaque vignette prend la hauteur de son contenu, centrée dans sa rangée. */
-  align-items: center;
+  /* Vignettes identiques : toutes à la hauteur de la plus haute de leur rangée.
+     Le contenu part du haut, pour que pictos, titres et tarifs s'alignent d'une
+     vignette à l'autre ; les textes sont tenus de longueur voisine. */
+  align-items: stretch;
   gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* La carte prend la hauteur de son contenu : l'affiche, sa légende, puis
-   l'invitation à télécharger. */
+/* Toutes les cartes à la hauteur de la plus haute de leur rangée : l'affiche,
+   sa légende, puis l'invitation à télécharger, l'une sous l'autre depuis le haut. */
 .affiche {
   display: flex;
 }

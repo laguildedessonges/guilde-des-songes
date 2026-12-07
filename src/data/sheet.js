@@ -1,4 +1,5 @@
 import { typo } from '../typographie.js'
+import { corrigerLigne, jeuxDeLAgenda } from './correction.js'
 
 // Lien avec la feuille Google qui pilote l'agenda et reçoit les inscriptions.
 //
@@ -100,7 +101,11 @@ async function demanderUneFois() {
 
     const resultat = await response.json()
     if (!resultat.ok || !Array.isArray(resultat.evenements)) return null
-    return resultat.evenements.map(versEvenement)
+    // Chaque ligne est relue avant d'être affichée (fautes, écriture inclusive,
+    // mise en page) — voir correction.js. Les titres de jeux de tout l'agenda
+    // servent à reconnaître ceux qu'une description cite, pour l'italique.
+    const jeux = jeuxDeLAgenda(resultat.evenements)
+    return resultat.evenements.map((ligne) => versEvenement(corrigerLigne(ligne, jeux)))
   } catch {
     // Délai dépassé, réseau coupé, réponse illisible : l'appelant retombera sur
     // les parties locales et le dira à l'écran.

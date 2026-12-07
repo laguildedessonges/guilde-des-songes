@@ -69,8 +69,10 @@ function avantages(partner) {
 .partners {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(16.25rem, 100%), 1fr));
-  /* Chaque vignette prend la hauteur de son contenu, centrée dans sa rangée. */
-  align-items: center;
+  /* Vignettes identiques : toutes à la hauteur de la plus haute de leur rangée.
+     Le contenu part du haut, pour que pictos, titres et tarifs s'alignent d'une
+     vignette à l'autre ; les textes sont tenus de longueur voisine. */
+  align-items: stretch;
   gap: 1.5rem;
 }
 
